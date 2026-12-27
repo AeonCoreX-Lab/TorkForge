@@ -65,6 +65,30 @@ public class RootlessService extends Service {
             org.aeoncorex.torkforge.utils.Core core =
                     new org.aeoncorex.torkforge.utils.Core(this);
             if (!EngineType.isChosen(core)) EngineType.persist(core, EngineType.ROOTLESS);
+            // Fresh install: rootfs/kernel are an OTA download, not bundled.
+            // Install first (joining the first-run download if it is already
+            // running) instead of failing the boot with rootfs.img missing.
+            if (!Engines.active(core).isInstalled()) {
+                updateNotification("Downloading Debian image…");
+                QemuInstaller.Outcome outcome = QemuInstaller.install(this,
+                        new QemuInstaller.Progress() {
+                            @Override public void onStage(QemuInstaller.Stage stage) {
+                                updateNotification(stage.title + "…");
+                            }
+                            @Override public void onBytes(String label, long done) {}
+                            @Override public void onLog(int level, String message) {
+                                if (level >= 3) updateNotification(message);
+                            }
+                        }, EngineType.active(core));
+                if (!outcome.ok()) {
+                    updateNotification(outcome == QemuInstaller.Outcome.OFFLINE
+                            ? "No connection — reconnect and tap Install on the dashboard"
+                            : "Engine install failed — tap Install on the dashboard to retry");
+                    stopSelf();
+                    return;
+                }
+                updateNotification("Booting Linux VM…");
+            }
             boolean ok = Engines.active(core)
                     .startBlocking(new RootlessEngine.BootListener() {
                 @Override public void onBootLine(String line) {}

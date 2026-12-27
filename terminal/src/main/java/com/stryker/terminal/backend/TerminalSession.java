@@ -99,6 +99,15 @@ public class TerminalSession extends TerminalOutput {
     sRemoteShellFactory = factory;
   }
 
+  /** True once the app module has registered its guest SSH shell factory.
+   *  Callers must check this before choosing an "ssh:" session: without a
+   *  factory such a session can only fail ("no remote shell factory
+   *  registered"), e.g. when the terminal is opened from its launcher
+   *  shortcut before the dashboard/engine code has run. */
+  public static boolean hasRemoteShellFactory() {
+    return sRemoteShellFactory != null;
+  }
+
   public interface ShellChooser {
     String strykerShellPath();
   }

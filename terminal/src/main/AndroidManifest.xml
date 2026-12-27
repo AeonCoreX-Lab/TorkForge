@@ -26,7 +26,16 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
-    <application android:largeHeap="true">
+    <!-- android:name is load-bearing: NeoTermActivity.onCreate calls
+         App.get().ensureInitialized() and NeoPreference is initialised in
+         App.onCreate. Without registering com.stryker.terminal.App as the
+         Application class, App.get() throws (app!! on a null singleton)
+         and the terminal crashes instantly on launch. The app module must
+         not declare a different android:name on its <application>; if it
+         ever needs its own Application class, it must extend this one. -->
+    <application
+        android:name="com.stryker.terminal.App"
+        android:largeHeap="true">
         <activity
             android:name=".ui.term.NeoTermActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"

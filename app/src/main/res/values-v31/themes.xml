@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: brand navy + logo mark, handing over to
+         the in-app splash overlay in activity_main.xml. -->
+    <style name="Theme.TorkForge" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tork_orange</item>
+        <item name="colorOnPrimary">@color/tf_on_accent</item>
+        <item name="colorSecondary">@color/tork_orange</item>
+        <item name="android:windowBackground">@color/tf_background</item>
+        <item name="android:navigationBarColor">@color/tf_background</item>
+        <item name="android:statusBarColor">@color/tf_background</item>
+        <item name="android:windowSplashScreenBackground">@color/tork_navy</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
+    </style>
+</resources>

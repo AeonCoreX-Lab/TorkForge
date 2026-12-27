@@ -30,11 +30,39 @@ jobs:
       - name: Fetch engine binaries (pinned upstream, SHA-256 verified)
         run: bash scripts/fetch-engine-binaries.sh
 
+      # The rootfs/kernel/initrd are deliberately NOT bundled (a ~500 MB
+      # OTA download on first run, SHA-256 verified against the pinned
+      # upstream manifest in ota/StrykerEndpoints.java). What must be in
+      # the APK is every native library the engine/terminal execs, plus
+      # the terminal Application class registration — both regressed
+      # silently before (terminal crashed on launch, rootfs "missing").
+      - name: Verify fetched binaries and terminal Application registration
+        run: |
+          set -euo pipefail
+          for so in libqemu.so libslirp.so libuml.so libstub.so libumnet.so libpasst.so libumusb.so; do
+            test -s "app/src/main/jniLibs/arm64-v8a/$so" || { echo "missing app jniLib $so"; exit 1; }
+          done
+          test -s terminal/src/main/jniLibs/arm64-v8a/libbash.so || { echo "missing terminal jniLib libbash.so"; exit 1; }
+          grep -q 'android:name="com.stryker.terminal.App"' terminal/src/main/AndroidManifest.xml \
+            || { echo "terminal App Application class not registered — NeoTermActivity will crash on launch"; exit 1; }
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify APK contains engine and terminal native libraries
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
+          echo "APK: $APK ($(stat -c%s "$APK") bytes)"
+          LISTING=$(unzip -l "$APK")
+          for so in libqemu.so libslirp.so libuml.so libbash.so libterminal.so; do
+            echo "$LISTING" | grep -q "lib/arm64-v8a/$so" \
+              || { echo "APK is missing lib/arm64-v8a/$so"; exit 1; }
+            echo "ok lib/arm64-v8a/$so"
+          done
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

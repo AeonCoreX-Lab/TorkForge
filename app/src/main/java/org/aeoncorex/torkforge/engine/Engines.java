@@ -14,12 +14,24 @@ public final class Engines {
     private static volatile EngineType lastReported;
 
     public static GuestEngine active(Context context, EngineType type) {
+        // The terminal's "ssh:guest" session needs this factory; nothing
+        // else ever registered it, so guest terminal sessions always
+        // failed with "no remote shell factory registered". Registration
+        // is a cheap static assignment, safe to repeat on every call.
+        GuestShellFactory.install();
         if (type != lastReported) {
             lastReported = type;
             StrykerLog.i("Engines", "active engine: " + type);
         }
-        if (type == EngineType.UML) return uml(context);
-        return RootlessEngine.get(context);
+        GuestEngine engine = (type == EngineType.UML)
+                ? uml(context) : RootlessEngine.get(context);
+        // Fresh install: the APK bundles no rootfs/kernel (they are a
+        // ~500 MB OTA download), so kick off the first-run download here —
+        // the dashboard, service and status paths all pass through
+        // active(). Guarded inside: once per process, never after a hard
+        // failure, no-op when installed.
+        QemuInstaller.maybeAutoInstallFirstRun(context, type, engine.isInstalled());
+        return engine;
     }
 
     public static GuestEngine active(Core core) {

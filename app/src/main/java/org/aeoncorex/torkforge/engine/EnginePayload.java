@@ -62,6 +62,8 @@ public final class EnginePayload {
         delete(Engines.uml(app).console());
 
         forgetGuestIdentity(app);
+        // Allow the first-run download to run again for the fresh payload.
+        QemuInstaller.resetInstallState(app);
         StrykerLog.i(TAG, "wiped the previous payload, freed " + freed + " bytes");
         return freed;
     }

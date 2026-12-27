@@ -23,4 +23,9 @@
     <color name="status_booting">#F5B544</color>
     <color name="status_offline">#9FB2C8</color>
     <color name="ic_launcher_background">#0B1D3A</color>
+    <color name="tf_hero_start">#12305C</color>
+    <color name="tf_hero_mid">#0E2447</color>
+    <color name="tf_border_bright">#3D6396</color>
+    <color name="tf_accent_border">#7A4514</color>
+    <color name="tf_overlay_scrim">#B3060F1E</color>
 </resources>

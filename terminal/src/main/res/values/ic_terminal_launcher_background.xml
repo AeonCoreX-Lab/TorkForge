@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TorkForge navy, for the terminal launcher icon background only.
+         ic_launcher_background stays as-is: terminal styles use it as colorPrimary. -->
+    <color name="ic_terminal_launcher_background">#0B1D3A</color>
+</resources>

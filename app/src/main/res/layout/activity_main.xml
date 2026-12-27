@@ -1,195 +1,890 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TorkForge home: dark dashboard (UI UX Pro Max). One primary action
-     (Start), status first, grouped cards, 48dp+ touch targets. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- TorkForge home: professional dark dashboard (UI UX Pro Max dark/OLED
+     guidance + StrykerOSS-style guided flow). Status hero first with one
+     primary action, then numbered steps 1 Engine / 2 Setup / 3 Build,
+     icon action rows, 48dp+ touch targets, labelled controls. First-run
+     onboarding and splash are overlays in this same layout, driven by
+     MainActivity; every pre-existing control id is preserved. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/tf_background"
-    android:fillViewport="true">
+    android:background="@color/tf_background">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/tf_screen_padding">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="@dimen/tf_screen_padding">
+
+            <!-- Header -->
+            <LinearLayout
+                android:id="@+id/dashboard_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/tf_logo_size"
+                    android:layout_height="@dimen/tf_logo_size"
+                    android:contentDescription="@string/home_logo_description"
+                    android:src="@drawable/logo_mark" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TfTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name" />
+
+                    <TextView
+                        style="@style/TfSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_subtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/home_brand_chip"
+                    android:textColor="@color/tork_orange"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Status hero + primary actions -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/card_status"
+                android:layout_marginTop="@dimen/tf_card_gap"
+                android:background="@drawable/bg_hero"
+                android:orientation="vertical"
+                android:padding="@dimen/tf_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no">
+
+                        <View
+                            android:id="@+id/status_dot_halo"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0"
+                            android:background="@drawable/bg_status_halo" />
+
+                        <View
+                            android:id="@+id/status_dot"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_status_dot" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/TfCaption"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:text="@string/home_status_caption" />
+
+                    <TextView
+                        android:id="@+id/status_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:textColor="@color/tork_orange"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/status_headline"
+                    style="@style/TfHeroStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/home_status_loading" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TfDetailLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_detail_engine" />
+
+                    <TextView
+                        android:id="@+id/detail_engine_value"
+                        style="@style/TfDetailValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TfDetailLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_detail_installed" />
+
+                    <TextView
+                        android:id="@+id/detail_installed_value"
+                        style="@style/TfDetailValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TfDetailLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_detail_share" />
+
+                    <TextView
+                        android:id="@+id/detail_share_value"
+                        style="@style/TfDetailValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="middle"
+                        android:maxLines="1"
+                        android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/detail_missing_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/TfDetailLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_detail_missing" />
+
+                    <TextView
+                        android:id="@+id/detail_missing_value"
+                        style="@style/TfDetailValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/tf_danger"
+                        android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/button_start"
+                        style="@style/TfButtonPrimary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.6"
+                        android:drawableStart="@drawable/ic_play"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="@color/tf_on_accent"
+                        android:text="@string/home_start" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/button_stop"
+                        style="@style/TfButtonStop"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/tf_item_gap"
+                        android:layout_weight="1"
+                        android:drawableStart="@drawable/ic_stop"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="@color/tf_danger"
+                        android:text="@string/home_stop" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/button_refresh"
+                    style="@style/TfButtonGhost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="4dp"
+                    android:drawableStart="@drawable/ic_refresh"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/tork_orange"
+                    android:text="@string/home_refresh" />
+            </LinearLayout>
+
+            <!-- Step 1: engine selector -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/card_engine"
+                android:layout_marginTop="@dimen/tf_card_gap"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/tf_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_number_chip"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="@color/tf_on_accent"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/TfSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/home_step1_title" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/TfHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/home_engine_helper" />
+
+                <RadioGroup
+                    android:id="@+id/engine_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="vertical">
+
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        android:id="@+id/engine_vm"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_engine_option"
+                        android:buttonTint="@color/tork_orange"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="12dp"
+                        android:textColor="@color/tf_text_primary" />
+
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        android:id="@+id/engine_uml"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/tf_item_gap"
+                        android:background="@drawable/bg_engine_option"
+                        android:buttonTint="@color/tork_orange"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="12dp"
+                        android:textColor="@color/tf_text_primary" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <!-- Step 2: setup & terminal -->
+            <LinearLayout
+                android:id="@+id/card_setup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tf_card_gap"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/tf_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_number_chip"
+                        android:gravity="center"
+                        android:text="2"
+                        android:textColor="@color/tf_on_accent"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/TfSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/home_step2_title" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/button_install"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_action_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_download" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TfActionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_install" />
+
+                        <TextView
+                            style="@style/TfActionSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_install_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron"
+                        android:tint="@color/tf_text_muted" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/button_terminal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tf_item_gap"
+                    android:background="@drawable/bg_action_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_terminal" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TfActionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_terminal" />
+
+                        <TextView
+                            style="@style/TfActionSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_terminal_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron"
+                        android:tint="@color/tf_text_muted" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Step 3: build tools + script -->
+            <LinearLayout
+                android:id="@+id/card_build"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tf_card_gap"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/tf_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_number_chip"
+                        android:gravity="center"
+                        android:text="3"
+                        android:textColor="@color/tf_on_accent"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/TfSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/home_step3_title" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/TfCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/home_tools_title" />
+
+                <LinearLayout
+                    android:id="@+id/button_check_toolchain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_action_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_check_circle" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TfActionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_check_toolchain" />
+
+                        <TextView
+                            style="@style/TfActionSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_check_toolchain_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron"
+                        android:tint="@color/tf_text_muted" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/button_install_tools"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tf_item_gap"
+                    android:background="@drawable/bg_action_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_package" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TfActionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_install_tools" />
+
+                        <TextView
+                            style="@style/TfActionSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_install_tools_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron"
+                        android:tint="@color/tf_text_muted" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/TfCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/home_script_title" />
+
+                <TextView
+                    android:id="@+id/build_script_label"
+                    style="@style/TfHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:labelFor="@id/build_script_input"
+                    android:text="@string/home_script_label" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/build_script_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:fontFamily="monospace"
+                    android:hint="@string/home_script_hint"
+                    android:imeOptions="actionDone"
+                    android:inputType="textUri"
+                    android:minHeight="@dimen/tf_touch_min"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/tf_text_primary"
+                    android:textColorHint="@color/tf_text_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    style="@style/TfHelper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/home_script_helper" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/button_run_script"
+                    style="@style/TfButtonPrimary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:drawableStart="@drawable/ic_play"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/tf_on_accent"
+                    android:text="@string/home_run_script" />
+            </LinearLayout>
+
+            <!-- Output -->
+            <LinearLayout
+                android:id="@+id/card_output"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tf_card_gap"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/tf_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TfSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_output_title" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/button_clear_output"
+                        style="@style/TfButtonGhost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_clear_output" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/log_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_inset"
+                    android:fontFamily="monospace"
+                    android:lineSpacingMultiplier="1.35"
+                    android:minHeight="120dp"
+                    android:padding="14dp"
+                    android:text="@string/home_output_empty"
+                    android:textColor="@color/tf_text_secondary"
+                    android:textIsSelectable="true"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/button_show_guide"
+                style="@style/TfButtonGhost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:text="@string/home_show_guide" />
+
+            <TextView
+                android:id="@+id/footer_text"
+                style="@style/TfFooter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/home_footer" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- First-run onboarding (shown once; re-openable from the footer) -->
+    <LinearLayout
+        android:id="@+id/onboarding_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_onboarding"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_onboarding_skip"
+            style="@style/TfButtonGhost"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="@string/onboarding_skip" />
+
+        <LinearLayout
+            android:id="@+id/onboarding_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
-                android:layout_width="@dimen/tf_logo_size"
-                android:layout_height="@dimen/tf_logo_size"
+                android:id="@+id/onboarding_icon"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
                 android:contentDescription="@string/home_logo_description"
                 android:src="@drawable/logo_mark" />
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/onboarding_title"
+                style="@style/TfOnboardingTitle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="28dp"
+                android:text="@string/onboarding_1_title" />
 
-                <TextView style="@style/TfTitle" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:text="@string/app_name" />
-                <TextView style="@style/TfSubtitle" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:layout_marginTop="2dp"
-                    android:text="@string/home_subtitle" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/onboarding_body"
+                style="@style/TfOnboardingBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/onboarding_1_body" />
         </LinearLayout>
 
-        <!-- Status + primary actions -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center_vertical" android:orientation="horizontal">
-                <View android:id="@+id/status_dot" android:layout_width="12dp"
-                    android:layout_height="12dp" android:background="@drawable/bg_status_dot"
-                    android:importantForAccessibility="no" />
-                <TextView style="@style/TfCaption" android:layout_width="0dp"
-                    android:layout_height="wrap_content" android:layout_marginStart="8dp"
-                    android:layout_weight="1" android:text="@string/home_status_caption" />
-                <TextView android:id="@+id/status_badge" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:background="@drawable/bg_pill"
-                    android:paddingStart="10dp" android:paddingEnd="10dp"
-                    android:paddingTop="3dp" android:paddingBottom="3dp"
-                    android:textColor="@color/tork_orange" android:textSize="12sp"
-                    android:textStyle="bold" android:visibility="gone" />
-            </LinearLayout>
+        <LinearLayout
+            android:id="@+id/onboarding_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView android:id="@+id/status_text" style="@style/TfBody"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:text="@string/home_status_loading" />
+            <View
+                android:id="@+id/onboarding_dot_1"
+                android:layout_width="22dp"
+                android:layout_height="7dp"
+                android:background="@drawable/bg_dot_active" />
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:orientation="horizontal">
-                <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_start"
-                    style="@style/TfButtonPrimary" android:layout_width="0dp"
-                    android:layout_height="wrap_content" android:layout_weight="1.6"
-                    android:text="@string/home_start" />
-                <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_stop"
-                    style="@style/TfButtonStop" android:layout_width="0dp"
-                    android:layout_height="wrap_content" android:layout_marginStart="@dimen/tf_item_gap"
-                    android:layout_weight="1" android:text="@string/home_stop" />
-            </LinearLayout>
+            <View
+                android:id="@+id/onboarding_dot_2"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_dot_inactive" />
 
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_refresh"
-                style="@style/TfButtonGhost" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_gravity="end"
-                android:layout_marginTop="4dp" android:text="@string/home_refresh" />
+            <View
+                android:id="@+id/onboarding_dot_3"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_dot_inactive" />
         </LinearLayout>
 
-        <!-- Engine selector -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <TextView style="@style/TfSectionTitle" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/home_engine_title" />
-            <TextView style="@style/TfHelper" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:text="@string/home_engine_helper" />
-
-            <RadioGroup android:id="@+id/engine_group" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                android:orientation="vertical">
-                <androidx.appcompat.widget.AppCompatRadioButton android:id="@+id/engine_vm"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:background="@drawable/bg_engine_option"
-                    android:buttonTint="@color/tork_orange"
-                    android:minHeight="64dp" android:paddingStart="14dp" android:paddingEnd="14dp"
-                    android:paddingTop="12dp" android:paddingBottom="12dp"
-                    android:textColor="@color/tf_text_primary" />
-                <androidx.appcompat.widget.AppCompatRadioButton android:id="@+id/engine_uml"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/tf_item_gap"
-                    android:background="@drawable/bg_engine_option"
-                    android:buttonTint="@color/tork_orange"
-                    android:minHeight="64dp" android:paddingStart="14dp" android:paddingEnd="14dp"
-                    android:paddingTop="12dp" android:paddingBottom="12dp"
-                    android:textColor="@color/tf_text_primary" />
-            </RadioGroup>
-        </LinearLayout>
-
-        <!-- Setup & terminal -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <TextView style="@style/TfSectionTitle" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/home_setup_title" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_install"
-                style="@style/TfButtonSecondary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                android:text="@string/home_install" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_terminal"
-                style="@style/TfButtonSecondary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="@dimen/tf_item_gap"
-                android:text="@string/home_terminal" />
-        </LinearLayout>
-
-        <!-- Guest build tools -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <TextView style="@style/TfSectionTitle" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/home_tools_title" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_check_toolchain"
-                style="@style/TfButtonSecondary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                android:text="@string/home_check_toolchain" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_install_tools"
-                style="@style/TfButtonSecondary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="@dimen/tf_item_gap"
-                android:text="@string/home_install_tools" />
-        </LinearLayout>
-
-        <!-- Build script -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <TextView style="@style/TfSectionTitle" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/home_script_title" />
-            <TextView android:id="@+id/build_script_label" style="@style/TfHelper"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:labelFor="@id/build_script_input"
-                android:text="@string/home_script_label" />
-            <androidx.appcompat.widget.AppCompatEditText android:id="@+id/build_script_input"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:background="@drawable/bg_input"
-                android:fontFamily="monospace" android:hint="@string/home_script_hint"
-                android:imeOptions="actionDone" android:inputType="textUri"
-                android:minHeight="@dimen/tf_touch_min"
-                android:paddingStart="14dp" android:paddingEnd="14dp"
-                android:paddingTop="12dp" android:paddingBottom="12dp"
-                android:singleLine="true" android:textColor="@color/tf_text_primary"
-                android:textColorHint="@color/tf_text_muted" android:textSize="14sp" />
-            <TextView style="@style/TfHelper" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                android:text="@string/home_script_helper" />
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/button_run_script"
-                style="@style/TfButtonPrimary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                android:text="@string/home_run_script" />
-        </LinearLayout>
-
-        <!-- Output -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/tf_card_gap" android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="@dimen/tf_card_padding">
-            <TextView style="@style/TfSectionTitle" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/home_output_title" />
-            <TextView android:id="@+id/log_text"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:background="@drawable/bg_inset"
-                android:fontFamily="monospace" android:lineSpacingMultiplier="1.35"
-                android:minHeight="120dp" android:padding="14dp"
-                android:text="@string/home_output_empty"
-                android:textColor="@color/tf_text_secondary" android:textIsSelectable="true"
-                android:textSize="13sp" />
-        </LinearLayout>
-
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_onboarding_next"
+            style="@style/TfButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/onboarding_next" />
     </LinearLayout>
-</ScrollView>
+
+    <!-- Splash (fades out from MainActivity; system splash on Android 12+
+         hands over to this so older versions get the same branding) -->
+    <LinearLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_splash"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <ImageView
+            android:id="@+id/splash_logo"
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:contentDescription="@string/home_logo_description"
+            android:src="@drawable/logo_mark" />
+
+        <TextView
+            android:id="@+id/splash_title"
+            style="@style/TfTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/app_name"
+            android:textSize="34sp" />
+
+        <TextView
+            android:id="@+id/splash_tagline"
+            style="@style/TfSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/splash_tagline" />
+
+        <ProgressBar
+            android:id="@+id/splash_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/tork_orange" />
+    </LinearLayout>
+</FrameLayout>

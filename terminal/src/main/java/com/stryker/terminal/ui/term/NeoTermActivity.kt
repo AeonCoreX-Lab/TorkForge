@@ -527,11 +527,31 @@ class NeoTermActivity : AppCompatActivity(), ServiceConnection, SharedPreference
 
     val chosen = com.stryker.terminal.backend.TerminalSession.shellChooser()?.strykerShellPath()
     val parameter = ShellParameter().callback(sessionCallback)
+    // The guest SSH session is only usable when the app module has
+    // registered its remote-shell factory AND the Debian image is actually
+    // installed. On a fresh install (rootfs.img still downloading/missing)
+    // or when the terminal is opened before the dashboard, an "ssh:guest"
+    // session dies immediately; open a working local shell instead and say
+    // why. stryker-ch remains the path when the image exists but the
+    // factory is not registered yet (it probes the VM, then falls back to
+    // a local shell itself).
+    val rootlessActive = java.io.File(filesDir, "rootless/.active").exists()
+    val rootfsInstalled = java.io.File(filesDir, "rootless/rootfs.img").isFile
     if (chosen != null) {
       parameter.executablePath(chosen)
       if (!chosen.startsWith("ssh:")) parameter.initialCommand("clear")
-    } else if (java.io.File(filesDir, "rootless/.active").exists()) {
+    } else if (rootlessActive && rootfsInstalled
+      && com.stryker.terminal.backend.TerminalSession.hasRemoteShellFactory()
+    ) {
       parameter.executablePath("ssh:guest")
+    } else if (rootlessActive && !rootfsInstalled) {
+      parameter
+        .executablePath("${NeoTermPath.BIN_PATH}/bash")
+        .initialCommand(
+          "clear; echo 'Debian image (rootfs.img) is not installed yet.'; " +
+            "echo 'It downloads on first run - watch the install progress, " +
+            "or tap Install on the TorkForge dashboard. Local shell:'"
+        )
     } else {
       parameter
         .executablePath("${NeoTermPath.BIN_PATH}/stryker-ch")
