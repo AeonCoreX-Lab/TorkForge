@@ -46,7 +46,7 @@ if [ -e "$ROOTLESS_FLAG" ]; then
         echo ""
         echo "[-] VM shell not reachable on 127.0.0.1:1050, :1051 or :1052."
         echo "    Start the VM (Dashboard -> Rootless VM -> Start) and ensure the guest"
-        echo "    runs stryker-agentd. Dropping to a local shell."
+        echo "    runs the TorkForge guest agent. Dropping to a local shell."
         echo ""
         exec "$BB" sh
     fi
@@ -144,7 +144,7 @@ fi
 
 if [ ! -e "$STRYKER_FILES/bootroot_env" ]; then
     echo "[-] $STRYKER_FILES/bootroot_env missing."
-    echo "    Open the Stryker app once so it sets up and mounts its chroot,"
+    echo "    Open the TorkForge app once so it sets up the guest,"
     echo "    then reopen the terminal."
     exit 2
 fi
