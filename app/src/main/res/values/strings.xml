@@ -78,7 +78,14 @@
     <string name="onboarding_1_title">Welcome to TorkForge</string>
     <string name="onboarding_1_body">A full Linux build environment on your phone, made for building and exporting TorkEngine games — no PC needed.</string>
     <string name="onboarding_2_title">Pick an engine, then install</string>
-    <string name="onboarding_2_body">The VM engine (QEMU) is the most compatible. The UML engine is lighter. Choose one on the dashboard, tap Install / download engine once, then Start engine.</string>
+    <string name="onboarding_2_body">The VM engine (QEMU) is the most compatible. The UML engine is lighter. Installation starts automatically at the end of this guide; you can change engine later on the dashboard.</string>
     <string name="onboarding_3_title">Build from the dashboard</string>
     <string name="onboarding_3_body">Check the toolchain, install base build tools, open the terminal, or run your build script inside the guest. Output appears at the bottom of the dashboard.</string>
+    <string name="onboarding_4_title">Installing your engine</string>
+    <string name="onboarding_4_body">TorkForge is downloading and setting up the Linux engine now, so the dashboard is ready to build when you arrive. This is a one-time download (about 428 MB) — Wi-Fi is recommended.</string>
+    <string name="onboarding_install_ready">Engine already installed — you are ready to build.</string>
+    <string name="onboarding_install_done">Engine installed. You are ready to build.</string>
+    <string name="onboarding_install_failed">Install did not finish. Check your connection and tap Retry, or continue and install later from the dashboard.</string>
+    <string name="onboarding_install_retry">Retry install</string>
+    <string name="onboarding_install_skip">Continue without installing</string>
 </resources>
