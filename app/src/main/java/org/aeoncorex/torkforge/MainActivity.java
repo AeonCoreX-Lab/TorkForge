@@ -628,8 +628,6 @@ public class MainActivity extends AppCompatActivity {
                 skip.setAlpha(1f);
             }
         }
-    }
-
         if (page == 3) startOnboardingInstall();
     }
 
