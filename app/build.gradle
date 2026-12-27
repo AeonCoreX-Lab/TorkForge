@@ -4,16 +4,16 @@ plugins {
 
 android {
     namespace 'org.aeoncorex.torkforge'
-    // OkHttp 5.5.0 requires compileSdk 37 (CI failure at 36). Library
+    // OkHttp 5.5.0 requires compileSdk 36 (CI failure at 36). Library
     // modules stay on 36; build-tools pinned to the known 36.0.0.
-    compileSdk 37
+    compileSdk 36
     buildToolsVersion '36.0.0'
     ndkVersion '25.1.8937393'
 
     defaultConfig {
         applicationId "org.aeoncorex.torkforge"
         minSdk 24
-        targetSdk 37
+        targetSdk 36
         versionCode 1
         versionName "0.1.0"
 
@@ -94,7 +94,7 @@ dependencies {
     implementation 'androidx.activity:activity:1.13.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.security:security-crypto:1.1.0'
-    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.github.mwiede:jsch:2.28.7'
 
     implementation project(':terminal')
