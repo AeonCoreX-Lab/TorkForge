@@ -800,6 +800,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="@string/onboarding_1_body" />
+
+            <ProgressBar
+                android:id="@+id/onboarding_install_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:max="100"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/onboarding_install_status"
+                style="@style/TfOnboardingBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -825,6 +844,13 @@
 
             <View
                 android:id="@+id/onboarding_dot_3"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_dot_inactive" />
+
+            <View
+                android:id="@+id/onboarding_dot_4"
                 android:layout_width="7dp"
                 android:layout_height="7dp"
                 android:layout_marginStart="8dp"
