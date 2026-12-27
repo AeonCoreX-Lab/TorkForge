@@ -14,7 +14,7 @@
     <ImageView
       android:layout_width="48dp"
       android:layout_gravity="center"
-      android:src="@drawable/logowhite"
+      android:src="@drawable/logo_mark"
       android:padding="10dp"
       android:background="@color/colorPrimary"
       android:layout_height="48dp"/>
