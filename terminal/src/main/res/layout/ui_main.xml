@@ -13,7 +13,7 @@
     <ImageView
       android:layout_width="30dp"
       android:layout_gravity="center"
-      android:src="@drawable/logowhite"
+      android:src="@drawable/logo_mark"
       android:background="@color/colorPrimary"
       android:layout_marginStart="10dp"
       android:layout_height="30dp"/>
