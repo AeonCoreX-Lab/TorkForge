@@ -91,6 +91,8 @@ public class MainActivity extends AppCompatActivity {
     private int onboardingPage;
     private boolean onboardingAnimating;
     private int onboardingGeneration;
+    private boolean onboardingInstalling;
+    private boolean onboardingInstallFailed;
     private int logGeneration;
     private TextView statusBadge;
     private View statusDot;
@@ -245,8 +247,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.button_onboarding_skip)
                 .setOnClickListener(v -> finishOnboarding());
         findViewById(R.id.button_onboarding_next).setOnClickListener(v -> {
-            if (onboardingAnimating) return;
-            if (onboardingPage >= 2) {
+            if (onboardingAnimating || onboardingInstalling) return;
+            if (onboardingPage >= 3 && onboardingInstallFailed) {
+                startOnboardingInstall();
+            } else if (onboardingPage >= 3) {
                 finishOnboarding();
             } else {
                 showOnboardingPage(onboardingPage + 1, true);
@@ -564,10 +568,11 @@ public class MainActivity extends AppCompatActivity {
     private void applyOnboardingPage(int page) {
         onboardingPage = page;
         int[] titles = {R.string.onboarding_1_title, R.string.onboarding_2_title,
-                R.string.onboarding_3_title};
+                R.string.onboarding_3_title, R.string.onboarding_4_title};
         int[] bodies = {R.string.onboarding_1_body, R.string.onboarding_2_body,
-                R.string.onboarding_3_body};
-        int[] icons = {R.drawable.logo_mark, R.drawable.ic_engine, R.drawable.ic_hammer};
+                R.string.onboarding_3_body, R.string.onboarding_4_body};
+        int[] icons = {R.drawable.logo_mark, R.drawable.ic_engine, R.drawable.ic_hammer,
+                R.drawable.ic_engine};
         TextView title = findViewById(R.id.onboarding_title);
         TextView body = findViewById(R.id.onboarding_body);
         android.widget.ImageView icon = findViewById(R.id.onboarding_icon);
@@ -591,7 +596,8 @@ public class MainActivity extends AppCompatActivity {
                     .withEndAction(() -> resetTransform(icon))
                     .start();
         }
-        int[] dots = {R.id.onboarding_dot_1, R.id.onboarding_dot_2, R.id.onboarding_dot_3};
+        int[] dots = {R.id.onboarding_dot_1, R.id.onboarding_dot_2, R.id.onboarding_dot_3,
+                R.id.onboarding_dot_4};
         for (int i = 0; i < dots.length; i++) {
             View dot = findViewById(dots[i]);
             boolean active = i == page;
@@ -600,9 +606,9 @@ public class MainActivity extends AppCompatActivity {
             animateDotWidth(dot, (int) dp(active ? 22 : 7), active);
         }
         TextView next = findViewById(R.id.button_onboarding_next);
-        next.setText(page >= 2 ? R.string.onboarding_done : R.string.onboarding_next);
+        next.setText(page >= 3 ? R.string.onboarding_done : R.string.onboarding_next);
         View skip = findViewById(R.id.button_onboarding_skip);
-        if (page >= 2) {
+        if (page >= 3) {
             if (reducedMotion || skip.getVisibility() != View.VISIBLE) {
                 skip.setVisibility(View.INVISIBLE);
             } else {
@@ -622,6 +628,89 @@ public class MainActivity extends AppCompatActivity {
                 skip.setAlpha(1f);
             }
         }
+    }
+
+        if (page == 3) startOnboardingInstall();
+    }
+
+    /**
+     * StrykerOSS-style install slide: reaching the last onboarding page
+     * starts engine installation immediately, with live stage/progress,
+     * Next locked until it finishes, and Retry / continue-anyway on
+     * failure. Already-installed engines skip straight to ready.
+     */
+    private void startOnboardingInstall() {
+        if (onboardingInstalling) return;
+        android.widget.ProgressBar bar =
+                findViewById(R.id.onboarding_install_progress);
+        TextView status = findViewById(R.id.onboarding_install_status);
+        TextView next = findViewById(R.id.button_onboarding_next);
+        TextView skip = findViewById(R.id.button_onboarding_skip);
+        if (bar == null || status == null || next == null) return;
+        onboardingInstallFailed = false;
+        bar.setVisibility(View.VISIBLE);
+        status.setVisibility(View.VISIBLE);
+        if (Engines.active(core).isInstalled()) {
+            bar.setIndeterminate(false);
+            bar.setProgress(100);
+            status.setText(R.string.onboarding_install_ready);
+            next.setEnabled(true);
+            next.setText(R.string.onboarding_done);
+            return;
+        }
+        onboardingInstalling = true;
+        next.setEnabled(false);
+        next.setText(R.string.onboarding_4_title);
+        if (skip != null) skip.setVisibility(View.INVISIBLE);
+        bar.setIndeterminate(true);
+        status.setText(QemuInstaller.Stage.PREPARING.title + "…");
+        new Thread(() -> {
+            QemuInstaller.Outcome outcome = QemuInstaller.install(this,
+                    new QemuInstaller.Progress() {
+                        @Override public void onStage(QemuInstaller.Stage stage) {
+                            ui.post(() -> status.setText(stage.title + "…"));
+                        }
+                        @Override public void onBytes(String label, long done) {
+                            ui.post(() -> status.setText(label + ": "
+                                    + (done / (1024 * 1024)) + " MB"));
+                        }
+                        @Override public void onProgress(String label, long done, long total) {
+                            ui.post(() -> {
+                                if (total > 0) {
+                                    bar.setIndeterminate(false);
+                                    bar.setProgress((int) (done * 100 / total));
+                                }
+                                status.setText(label + ": "
+                                        + (done / (1024 * 1024)) + " MB");
+                            });
+                        }
+                        @Override public void onLog(int level, String message) {
+                            ui.post(() -> status.setText(message));
+                        }
+                    }, EngineType.active(core));
+            ui.post(() -> {
+                onboardingInstalling = false;
+                next.setEnabled(true);
+                if (outcome.ok()) {
+                    bar.setIndeterminate(false);
+                    bar.setProgress(100);
+                    status.setText(R.string.onboarding_install_done);
+                    next.setText(R.string.onboarding_done);
+                } else {
+                    onboardingInstallFailed = true;
+                    bar.setIndeterminate(false);
+                    bar.setProgress(0);
+                    status.setText(R.string.onboarding_install_failed);
+                    next.setText(R.string.onboarding_install_retry);
+                    if (skip != null) {
+                        skip.setText(R.string.onboarding_install_skip);
+                        skip.setVisibility(View.VISIBLE);
+                        skip.setAlpha(1f);
+                    }
+                }
+                refreshStatus();
+            });
+        }, "torkforge-onboarding-install").start();
     }
 
     /** Indicator dot stretches to a pill when active, shrinks when not. */
