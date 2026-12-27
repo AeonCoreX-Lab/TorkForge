@@ -1,0 +1,100 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.aeoncorex.torkforge'
+    // Aligned with the bundled library modules (36); upstream app used 37.
+    compileSdk 36
+    ndkVersion '25.1.8937393'
+
+    defaultConfig {
+        applicationId "org.aeoncorex.torkforge"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            def storeFilePath = project.findProperty('TORKFORGE_RELEASE_STORE_FILE') ?: System.getenv('TORKFORGE_RELEASE_STORE_FILE')
+            if (storeFilePath) {
+                storeFile file(storeFilePath)
+                storePassword project.findProperty('TORKFORGE_RELEASE_STORE_PASSWORD') ?: System.getenv('TORKFORGE_RELEASE_STORE_PASSWORD')
+                keyAlias project.findProperty('TORKFORGE_RELEASE_KEY_ALIAS') ?: System.getenv('TORKFORGE_RELEASE_KEY_ALIAS')
+                keyPassword project.findProperty('TORKFORGE_RELEASE_KEY_PASSWORD') ?: System.getenv('TORKFORGE_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (project.findProperty('TORKFORGE_RELEASE_STORE_FILE') || System.getenv('TORKFORGE_RELEASE_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+
+        debug {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    packagingOptions {
+        resources.excludes.add("META-INF/*")
+
+        jniLibs.useLegacyPackaging = true
+
+        jniLibs.keepDebugSymbols += [
+                "**/libqemu.so",
+                "**/libslirp.so",
+                "**/libuml.so",
+                "**/libstub.so",
+                "**/libumnet.so",
+                "**/libpasst.so",
+                "**/libumusb.so",
+                "**/libbash.so",
+        ]
+    }
+
+    aaptOptions {
+        noCompress "tar.gz", "gz", "imgz", "db", "sqlite", "img", "so", "qemu-system-aarch64", "Image", "tar"
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.security:security-crypto:1.1.0'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'com.github.mwiede:jsch:2.28.7'
+
+    implementation project(':terminal')
+    implementation project(':NeoTermBridge')
+}

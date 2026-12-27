@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TorkForge</string>
+    <string name="terminal_launcher_label" translatable="false">TorkForge Terminal</string>
+
+    <!-- Engine boot stages (kept from upstream StrykerOSS) -->
+    <string name="vm_boot_stage_start">Starting the emulator…</string>
+    <string name="vm_boot_stage_kernel">Kernel is coming up…</string>
+    <string name="vm_boot_stage_rootfs">Mounting the root filesystem…</string>
+    <string name="vm_boot_stage_services">Starting guest services…</string>
+    <string name="vm_boot_stage_agent">Waiting for the guest agent…</string>
+    <string name="vm_boot_stage_ready">Guest is up</string>
+
+    <!-- Device capability checks (kept from upstream StrykerOSS) -->
+    <string name="caps_sum_root">Root granted. Nothing to download.</string>
+    <string name="caps_sum_uml">No root. The kernel runs here.</string>
+    <string name="caps_sum_uml_fallback">No root. The kernel runs here, with the VM as backup.</string>
+    <string name="caps_sum_vm">No root, and the kernel will not start here.</string>
+    <string name="caps_sum_none">Nothing here can run an engine.</string>
+    <string name="caps_warn_data">On mobile data.</string>
+    <string name="caps_warn_storage">Storage is tight.</string>
+    <string name="caps_warn_memory">Memory is tight.</string>
+    <string name="caps_check_arch">the processor</string>
+    <string name="caps_check_root">root access</string>
+    <string name="caps_check_memory">memory</string>
+    <string name="caps_check_storage">storage</string>
+    <string name="caps_check_network">the network</string>
+    <string name="caps_check_uml">UML-ARM64</string>
+    <string name="caps_check_vm">the virtual machine</string>
+</resources>

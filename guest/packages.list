@@ -1,0 +1,101 @@
+# TorkForge guest packages -- Debian trixie, arm64.
+#
+# One package per line; blank lines and #-comments are stripped by the
+# consumers (images/rootfs/build.sh at image-build time and
+# guest/scripts/torkforge-setup.sh inside a running guest).
+#
+# This is a game-build toolchain, nothing else: no pentest, wireless or
+# firmware packages from the upstream StrykerOSS list are carried over.
+# Keep it lean -- every package here is downloaded to, and stored on, a
+# phone. Justify additions in a comment next to the group they join.
+#
+# Licence note: this list's format is adapted from StrykerOSS
+# (images/rootfs/packages.list, GPL-3.0); the contents are TorkForge's own.
+# See ATTRIBUTION.md.
+
+# --- Base guest system -------------------------------------------------------
+# The minimum for the guest to boot under UML/QEMU/chroot and be reachable
+# by the app over key-only SSH (see images/rootfs/guest/). systemd is used
+# by the QEMU and chroot engines; UML runs without it via the systemctl
+# shim, but ships the same tree so the three engines stay identical.
+apt-utils
+ca-certificates
+dbus
+dhcpcd-base
+e2fsprogs
+ifupdown
+init-system-helpers
+initramfs-tools
+iproute2
+iputils-ping
+less
+nano
+netbase
+openssh-client
+openssh-server
+procps
+psmisc
+sudo
+systemd
+systemd-sysv
+tzdata
+udev
+util-linux
+vim-tiny
+xz-utils
+bzip2
+file
+
+# --- Fetching sources, templates and SDKs ------------------------------------
+# git: clone game projects and engine sources. curl: download export
+# templates / Android SDK / JDK tarballs in torkforge-setup.sh.
+# unzip/zip: export templates and Android packages ship as zips; zip also
+# packs build artifacts. gnupg: verify signed downloads where offered.
+curl
+git
+gnupg
+unzip
+zip
+
+# --- Native build toolchain --------------------------------------------------
+# clang: the compiler Godot/TorkEngine native code and GDExtensions are
+# built with (and what the Android NDK ships, so flags match).
+# build-essential: libc/libstdc++ headers, make, binutils and a host gcc
+# fallback -- clang alone cannot compile anything without the headers.
+# cmake + ninja-build: native libraries and GDExtension projects.
+# pkgconf: provides the pkg-config command (in trixie pkg-config itself is
+# a transitional package depending on pkgconf) for finding system libs.
+# scons: Godot/TorkEngine's own build system, needed to build the engine
+# or custom export templates from source in the guest.
+build-essential
+clang
+cmake
+ninja-build
+pkgconf
+scons
+
+# --- Scripting ---------------------------------------------------------------
+# python3: scons runtime, Godot build scripts, project tooling.
+# python3-pip: project-local Python tools when a game needs them.
+python3
+python3-pip
+
+# --- Java (Android export) ---------------------------------------------------
+# Godot 4.x Android exports run a Gradle build and upstream documents
+# JDK 17 for it. Debian trixie does NOT ship openjdk-17-jdk-headless --
+# trixie carries OpenJDK 21 (and 25); 17 was bookworm's. So the image
+# carries 21, and torkforge-setup.sh can additionally fetch a JDK 17
+# tarball (JDK17_URL) into ~/torkforge/jdk17 if/when TorkEngine's Android
+# export is verified to require exactly 17. Do not add openjdk-17 here:
+# apt would fail the whole install with "Unable to locate package".
+openjdk-21-jdk-headless
+
+# --- Deliberately NOT included -----------------------------------------------
+# libx11-dev and the other X11/GL/audio -dev libraries: only needed to
+# compile the engine/editor itself for Linux, not to export a game with
+# prebuilt templates. They are large; add them on demand inside the guest
+# (apt install libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev
+# libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev) if an
+# engine-from-source build is ever attempted on-device.
+# Android SDK / NDK: not usefully packaged in Debian; fetched as tarballs
+# by torkforge-setup.sh (ANDROID_SDK_URL / ANDROID_NDK_URL).

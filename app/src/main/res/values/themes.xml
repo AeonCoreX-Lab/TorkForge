@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TorkForge" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tork_orange</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorSecondary">@color/tork_orange</item>
+        <item name="android:windowBackground">@color/tork_navy</item>
+        <item name="android:navigationBarColor">@color/tork_navy</item>
+        <item name="android:statusBarColor">@color/tork_navy</item>
+    </style>
+</resources>

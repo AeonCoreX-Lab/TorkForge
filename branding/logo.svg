@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="TorkForge logo">
+  <title>TorkForge</title>
+  <!-- Name-free mark: TorkEngine geometric T inside its open torque arc,
+       over a forge anvil with sparks. Deep navy / orange / white / steel. -->
+  <rect x="32" y="32" width="960" height="960" rx="208" fill="#0B1D3A"/>
+  <!-- torque arc: 300 degrees, gap at upper right (Tork mark) -->
+  <path d="M 825.0 428.1 A 324 324 0 1 1 595.9 199.0" fill="none" stroke="#FF7A1A" stroke-width="50" stroke-linecap="round"/>
+  <polygon points="683.5 222.5 574.5 253.7 604.7 141.0" fill="#FF7A1A"/>
+  <!-- geometric T, raised to clear the anvil -->
+  <polygon points="317.6 300 706.4 300 706.4 396 563.8 396 563.8 600 460.2 600 460.2 396 317.6 396" fill="#FFFFFF"/>
+  <!-- anvil -->
+  <path d="M 292 648 L 732 648 L 732 692 L 612 692 C 602 722 592 738 576 752 L 576 796 L 652 796 L 652 842 L 372 842 L 372 796 L 448 796 L 448 752 C 428 728 386 692 292 668 Z" fill="#C7D2E0"/>
+  <!-- sparks -->
+  <g stroke="#FF7A1A" stroke-width="18" stroke-linecap="round">
+    <line x1="706" y1="596" x2="748" y2="554"/>
+    <line x1="664" y1="578" x2="678" y2="522"/>
+    <line x1="742" y1="632" x2="796" y2="612"/>
+  </g>
+  <circle cx="770" cy="540" r="14" fill="#FF7A1A"/>
+  <circle cx="700" cy="500" r="11" fill="#FF7A1A"/>
+</svg>
