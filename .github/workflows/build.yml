@@ -59,7 +59,7 @@ jobs:
           echo "APK: $APK ($(stat -c%s "$APK") bytes)"
           LISTING=$(unzip -l "$APK")
           for so in libqemu.so libslirp.so libuml.so libbash.so libterminal.so; do
-            echo "$LISTING" | grep -q "lib/arm64-v8a/$so" \
+            grep -q "lib/arm64-v8a/$so" <<<"$LISTING" \
               || { echo "APK is missing lib/arm64-v8a/$so"; exit 1; }
             echo "ok lib/arm64-v8a/$so"
           done
