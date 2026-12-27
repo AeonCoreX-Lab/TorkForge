@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 8dp spacing rhythm; Android touch targets are at least 48dp. -->
+    <dimen name="tf_screen_padding">20dp</dimen>
+    <dimen name="tf_card_padding">18dp</dimen>
+    <dimen name="tf_card_gap">16dp</dimen>
+    <dimen name="tf_item_gap">10dp</dimen>
+    <dimen name="tf_card_radius">20dp</dimen>
+    <dimen name="tf_control_radius">14dp</dimen>
+    <dimen name="tf_touch_min">52dp</dimen>
+    <dimen name="tf_primary_height">56dp</dimen>
+    <dimen name="tf_logo_size">58dp</dimen>
+</resources>

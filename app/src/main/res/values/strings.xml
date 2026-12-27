@@ -27,4 +27,31 @@
     <string name="caps_check_network">the network</string>
     <string name="caps_check_uml">UML-ARM64</string>
     <string name="caps_check_vm">the virtual machine</string>
+    <!-- Home screen -->
+    <string name="home_subtitle">Linux build environment for TorkEngine export games</string>
+    <string name="home_logo_description">TorkForge logo</string>
+    <string name="home_status_caption">ENGINE STATUS</string>
+    <string name="home_status_loading">Checking engine…</string>
+    <string name="home_start">Start engine</string>
+    <string name="home_stop">Stop</string>
+    <string name="home_refresh">Refresh status</string>
+    <string name="home_engine_title">Engine</string>
+    <string name="home_engine_helper">Choose how the Linux guest runs on this device.</string>
+    <string name="home_engine_vm">VM engine (QEMU)</string>
+    <string name="home_engine_vm_desc">Full virtual machine — most compatible</string>
+    <string name="home_engine_uml">UML engine</string>
+    <string name="home_engine_uml_desc">User-mode Linux kernel — lighter</string>
+    <string name="home_setup_title">Setup &amp; terminal</string>
+    <string name="home_install">Install / download engine</string>
+    <string name="home_terminal">Open terminal</string>
+    <string name="home_tools_title">Guest build tools</string>
+    <string name="home_check_toolchain">Check toolchain in guest</string>
+    <string name="home_install_tools">Install base build tools (apt)</string>
+    <string name="home_script_title">Build script</string>
+    <string name="home_script_label">Script path inside the guest</string>
+    <string name="home_script_hint">/root/torkengine/build.sh</string>
+    <string name="home_script_helper">Runs with sh inside the guest. Start the engine first.</string>
+    <string name="home_run_script">Run build script in guest</string>
+    <string name="home_output_title">Output</string>
+    <string name="home_output_empty">Actions and guest output will appear here.</string>
 </resources>

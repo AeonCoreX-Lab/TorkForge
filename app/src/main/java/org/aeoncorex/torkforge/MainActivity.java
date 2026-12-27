@@ -3,18 +3,22 @@ package org.aeoncorex.torkforge;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
-import android.view.ViewGroup;
-import android.widget.Button;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
+import android.view.View;
 import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -37,22 +41,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TorkForge home screen: a minimal build-environment front end over the
+ * TorkForge home screen: a professional dark-dashboard front end over the
  * Linux guest engine (QEMU VM or UML) inherited from StrykerOSS.
  *
- * Build actions run inside the guest through {@link GuestExec}; the
- * terminal is the bundled NeoTerm activity. No pentest tooling is exposed.
+ * Layout lives in res/layout/activity_main.xml (design tokens in
+ * res/values/colors|dimens|styles.xml, following UI UX Pro Max dark
+ * dashboard guidance: status first, one primary action, grouped cards,
+ * 48dp+ touch targets, labelled controls). Build actions run inside the
+ * guest through {@link GuestExec}; the terminal is the bundled NeoTerm
+ * activity. No pentest tooling is exposed.
  */
 public class MainActivity extends AppCompatActivity {
-
-    private static final int NAVY = 0xFF0B1D3A;
-    private static final int ORANGE = 0xFFFF7A1A;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Core core;
     private TextView statusView;
+    private TextView statusBadge;
+    private View statusDot;
     private TextView logView;
     private EditText buildScriptView;
+    private RadioGroup engineGroup;
+    private boolean logEmpty = true;
+    private boolean syncingEngineSelection;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +83,8 @@ public class MainActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(this,
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
-        setContentView(buildUi());
+        setContentView(R.layout.activity_main);
+        bindUi();
         Utils.applySystemBarInsets(this);
         refreshStatus();
     }
@@ -84,63 +95,59 @@ public class MainActivity extends AppCompatActivity {
         refreshStatus();
     }
 
-    private ScrollView buildUi() {
-        int pad = (int) Utils.convertDpToPixel(20, this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(NAVY);
+    private void bindUi() {
+        statusView = findViewById(R.id.status_text);
+        statusBadge = findViewById(R.id.status_badge);
+        statusDot = findViewById(R.id.status_dot);
+        logView = findViewById(R.id.log_text);
+        buildScriptView = findViewById(R.id.build_script_input);
+        engineGroup = findViewById(R.id.engine_group);
 
-        TextView title = text("TorkForge", 30, Color.WHITE, true);
-        root.addView(title);
-        root.addView(text("Linux build environment for TorkEngine export games",
-                15, 0xFFB8C6DB, false));
+        RadioButton vmOption = findViewById(R.id.engine_vm);
+        RadioButton umlOption = findViewById(R.id.engine_uml);
+        vmOption.setText(engineOptionText(R.string.home_engine_vm, R.string.home_engine_vm_desc));
+        umlOption.setText(engineOptionText(R.string.home_engine_uml, R.string.home_engine_uml_desc));
+        syncEngineSelection(EngineType.active(core));
+        engineGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (syncingEngineSelection) return;
+            if (checkedId == R.id.engine_vm) {
+                selectEngine(EngineType.ROOTLESS);
+            } else if (checkedId == R.id.engine_uml) {
+                selectEngine(EngineType.UML);
+            }
+        });
 
-        statusView = text("Engine: …", 16, Color.WHITE, false);
-        statusView.setPadding(0, pad / 2, 0, pad / 2);
-        root.addView(statusView);
-
-        root.addView(button("Use VM engine (QEMU)", v -> selectEngine(EngineType.ROOTLESS)));
-        root.addView(button("Use UML engine", v -> selectEngine(EngineType.UML)));
-        root.addView(button("Install / download engine", v -> installEngine()));
-        root.addView(button("Start engine", v -> {
+        findViewById(R.id.button_start).setOnClickListener(v -> {
             RootlessService.start(this);
             log("Starting " + Engines.active(core).displayName() + "…");
             ui.postDelayed(this::refreshStatus, 3000);
-        }));
-        root.addView(button("Stop engine", v -> {
+        });
+        findViewById(R.id.button_stop).setOnClickListener(v -> {
             RootlessService.stop(this);
             new Thread(() -> {
                 Engines.stopAll(getApplicationContext());
                 ui.post(this::refreshStatus);
             }, "torkforge-stop").start();
             log("Stopping engine…");
-        }));
-        root.addView(button("Refresh status", v -> refreshStatus()));
-        root.addView(button("Open terminal", v -> openTerminal()));
-
-        root.addView(text("Guest build tools", 18, Color.WHITE, true));
-        root.addView(button("Check toolchain in guest", v -> guestCommand(
+        });
+        findViewById(R.id.button_refresh).setOnClickListener(v -> refreshStatus());
+        findViewById(R.id.button_install).setOnClickListener(v -> installEngine());
+        findViewById(R.id.button_terminal).setOnClickListener(v -> openTerminal());
+        findViewById(R.id.button_check_toolchain).setOnClickListener(v -> guestCommand(
                 "uname -a; for t in cargo rustc cmake ninja make git godot gcc g++ python3; "
                         + "do printf '%s: ' \"$t\"; command -v \"$t\" || echo missing; done",
-                "Toolchain check")));
-        root.addView(button("Install base build tools (apt)", v -> guestCommand(
+                "Toolchain check"));
+        findViewById(R.id.button_install_tools).setOnClickListener(v -> guestCommand(
                 TextUtils.join("; ", Apt.env()) + "; " + Apt.update() + "; "
                         + Apt.install("build-essential cmake ninja-build git curl "
                         + "pkg-config python3 unzip zip"),
-                "Installing base build tools (this can take a while)")));
+                "Installing base build tools (this can take a while)"));
 
-        root.addView(text("Build script (path inside guest)", 18, Color.WHITE, true));
-        buildScriptView = new EditText(this);
         buildScriptView.setText(core.getString("build_script"));
         if (buildScriptView.getText().length() == 0) {
             buildScriptView.setText("/root/torkengine/build.sh");
         }
-        buildScriptView.setTextColor(Color.WHITE);
-        buildScriptView.setHintTextColor(0xFF8FA3BF);
-        buildScriptView.setSingleLine(true);
-        root.addView(buildScriptView, matchWrap());
-        root.addView(button("Run build script in guest", v -> {
+        findViewById(R.id.button_run_script).setOnClickListener(v -> {
             String path = buildScriptView.getText().toString().trim();
             if (path.isEmpty()) {
                 log("Enter a build script path first.");
@@ -148,45 +155,31 @@ public class MainActivity extends AppCompatActivity {
             }
             core.putString("build_script", path);
             guestCommand("sh " + Apt.shellQuote(path), "Running build script: " + path);
-        }));
-
-        logView = text("", 13, 0xFFD7E3F4, false);
-        logView.setTypeface(Typeface.MONOSPACE);
-        logView.setPadding(0, pad / 2, 0, 0);
-        root.addView(logView);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(NAVY);
-        scroll.addView(root);
-        return scroll;
+        });
     }
 
-    private LinearLayout.LayoutParams matchWrap() {
-        return new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    /** Two-line engine option: bold title over a smaller muted description. */
+    private CharSequence engineOptionText(int titleRes, int descRes) {
+        String title = getString(titleRes);
+        String desc = getString(descRes);
+        SpannableString text = new SpannableString(title + "\n" + desc);
+        text.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new RelativeSizeSpan(1.06f), 0, title.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new RelativeSizeSpan(0.85f), title.length() + 1, text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(
+                        ContextCompat.getColor(this, R.color.tf_text_muted)),
+                title.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
     }
 
-    private TextView text(String value, int sp, int color, boolean bold) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextSize(sp);
-        view.setTextColor(color);
-        if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setLayoutParams(matchWrap());
-        return view;
-    }
-
-    private Button button(String label, android.view.View.OnClickListener listener) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setTextColor(Color.BLACK);
-        button.setBackgroundColor(ORANGE);
-        button.setAllCaps(false);
-        LinearLayout.LayoutParams params = matchWrap();
-        params.topMargin = (int) Utils.convertDpToPixel(8, this);
-        button.setLayoutParams(params);
-        button.setOnClickListener(listener);
-        return button;
+    private void syncEngineSelection(EngineType type) {
+        if (engineGroup == null || type == null) return;
+        syncingEngineSelection = true;
+        engineGroup.check(type == EngineType.UML ? R.id.engine_uml : R.id.engine_vm);
+        syncingEngineSelection = false;
     }
 
     private void selectEngine(EngineType type) {
@@ -205,7 +198,18 @@ public class MainActivity extends AppCompatActivity {
                     + "Installed: " + (engine.isInstalled() ? "yes" : "no")
                     + (missing.isEmpty() ? "" : "\nMissing: " + TextUtils.join(", ", missing))
                     + "\nGuest share: " + engine.guestSharePath();
-            ui.post(() -> statusView.setText(text));
+            ui.post(() -> {
+                if (statusView == null) return;
+                statusView.setText(text);
+                statusBadge.setText(status.badge);
+                statusBadge.setVisibility(View.VISIBLE);
+                if (statusDot != null
+                        && statusDot.getBackground() instanceof GradientDrawable) {
+                    GradientDrawable dot = (GradientDrawable) statusDot.getBackground().mutate();
+                    dot.setColor(ContextCompat.getColor(this, status.colorRes));
+                }
+                syncEngineSelection(engine.type());
+            });
         }, "torkforge-status").start();
     }
 
@@ -258,8 +262,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void log(String message) {
         if (logView == null || message == null) return;
-        CharSequence current = logView.getText();
-        String next = current.length() == 0 ? message : current + "\n" + message;
+        String next = logEmpty ? message : logView.getText() + "\n" + message;
+        logEmpty = false;
         // Keep the on-screen log bounded.
         if (next.length() > 20000) next = next.substring(next.length() - 20000);
         logView.setText(next);
