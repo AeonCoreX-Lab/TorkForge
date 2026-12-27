@@ -322,12 +322,12 @@ public final class QemuInstaller {
             long now = System.currentTimeMillis();
             if (percent < 0 || now - lastNotifyMs >= 1000 || percent >= 100) {
                 lastNotifyMs = now;
-                notify(app, text, percent, true);
+                QemuInstaller.notify(app, text, percent, true);
             }
         }
 
         void notifyFinal(String text) {
-            notify(app, text, -2, false);
+            QemuInstaller.notify(app, text, -2, false);
         }
     }
 
