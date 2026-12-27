@@ -580,7 +580,7 @@ public class MainActivity extends AppCompatActivity {
         body.setText(bodies[page]);
         icon.setImageResource(icons[page]);
         // Page 1 shows the logo mark at full size; step icons sit smaller.
-        int size = (int) ((page == 0 ? 120 : 84)
+        int size = (int) ((page == 0 ? 96 : 72)
                 * getResources().getDisplayMetrics().density);
         icon.getLayoutParams().width = size;
         icon.getLayoutParams().height = size;
