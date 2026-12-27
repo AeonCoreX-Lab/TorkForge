@@ -27,7 +27,7 @@ fetch() {
         return
     fi
     echo "downloading ${src}"
-    curl -fL --retry 3 -o "${dest}.part" "${BASE}/${src}"
+    curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o "${dest}.part" "${BASE}/${src}" || curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o "${dest}.part" "https://github.com/zalexdev/strykerapp/raw/${UPSTREAM_COMMIT}/${src}"
     echo "${sha}  ${dest}.part" | sha256sum -c -
     mv "${dest}.part" "${dest}"
 }

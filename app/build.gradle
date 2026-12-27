@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'org.aeoncorex.torkforge'
-    // OkHttp 5.5.0 requires compileSdk 36 (CI failure at 36). Library
+    // OkHttp 4.12.0 (5.5.0 needs compileSdk 37, not in SDK repo yet). Library
     // modules stay on 36; build-tools pinned to the known 36.0.0.
     compileSdk 36
     buildToolsVersion '36.0.0'
