@@ -3,9 +3,14 @@
 ![TorkForge logo](branding/logo.png)
 
 **TorkForge** is a GPL-3.0 Android build-environment app by AeonCoreX: it
-boots a Linux guest on the phone (QEMU virtual machine or User-Mode Linux,
-no root required) so TorkEngine export games can be built on-device, with
-a real terminal and guest build tools.
+boots a Linux guest on the phone — rootless User Mode Linux, a QEMU
+virtual machine, or chroot on rooted devices — so TorkEngine export
+games can be built on-device, with a real terminal and guest build
+tools. First run walks through onboarding with the engine
+installation built in (rootfs download is SHA-256-verified; roughly
+428 MB, Wi-Fi recommended), then a dashboard for engine start/stop,
+terminal, guest toolchain setup and build scripts. TorkForge
+branding throughout: launcher, splash, onboarding and terminal.
 
 Application ID: `org.aeoncorex.torkforge` · Version: `0.1.0` · arm64-v8a only.
 
